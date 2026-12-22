@@ -10,6 +10,7 @@
     "test:e2e": "bash scripts/playwright-docker.sh",
     "test:all": "npm test && npm run test:e2e",
     "validate:html": "html-validate index.html",
+    "check:links": "node scripts/check-links.mjs",
     "test:e2e:host": "playwright test",
     "test:e2e:update-snapshots": "bash scripts/update-visual-snapshots.sh"
   },
