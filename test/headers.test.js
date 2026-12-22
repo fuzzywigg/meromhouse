@@ -27,9 +27,24 @@ describe('_headers', () => {
 
 describe('API security headers', () => {
   it('health responses include shared security headers', async () => {
-    const res = await health();
+    const res = await health({
+      request: new Request('https://meromhouse.org/api/health'),
+      env: {},
+    });
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       assert.equal(res.headers.get(name), value, name);
     }
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+    const body = await res.json();
+    assert.deepEqual(body.checks, { function: 'ok', kv: 'unbound' });
+  });
+});
+
+
+describe('github-stats security headers', () => {
+  it('spreads shared security headers into API CORS headers', () => {
+    const src = readFileSync(join(root, 'functions/api/github-stats.js'), 'utf8');
+    assert.match(src, /SECURITY_HEADERS/);
+    assert.match(src, /\.\.\.SECURITY_HEADERS/);
   });
 });
