@@ -1,24 +1,23 @@
 {
   "name": "meromhouse",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Public KPI dashboard for meromhouse.org",
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
     "test:qa": "node --test test/links.test.js test/html-validate.test.js test/dashboard-ui.test.js",
     "validate:html": "html-validate index.html"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/fuzzywigg/meromhouse.git"
-  },
-  "license": "MIT",
   "devDependencies": {
-    "html-validate": "^9.7.1",
-    "linkedom": "^0.18.13"
+    "@playwright/test": "^1.55.1",
+    "html-validate": "^9.7.2",
+    "linkedom": "^0.18.15"
   },
+  "version": "0.1.0",
+  "description": "Public KPI dashboard for meromhouse.org",
   "engines": {
     "node": ">=22"
-  }
+  },
+  "license": "MIT"
 }

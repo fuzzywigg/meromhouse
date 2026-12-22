@@ -2,8 +2,14 @@
 .wrangler/
 .mf/
 
-# npm (test tooling only; site itself stays zero-runtime-deps)
+# Node
 node_modules/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
 
 # Local env / secrets (never commit)
 .env
