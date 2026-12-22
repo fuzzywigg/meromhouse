@@ -53,8 +53,8 @@ Both live polls use a 5-minute interval and pause on `visibilitychange` when `do
 
 | Source | Status | Card |
 |--------|--------|------|
-| GitHub API via `/api/github-stats` | Live. `total_stars` follows repo `Link` pages (capped). `recent_commits` sums PushEvent `payload.size` in the fetched events window for this month, not a full history. The refresh bar shows `cached_at`, or "unavailable" if the fetch fails. | GitHub Activity |
-| `/api/health` | Live same-origin fetch every 5 minutes while the tab is visible; paused when the tab is hidden | Uptime: meromhouse.org (`online`, `degraded`, or `error`, with `updated`) |
+| GitHub API via `/api/github-stats` | Live. Upstream fetches time out. Partial repos/events failure returns `partial: true` (not cached in KV). Invalid, partial, or age-stale KV entries (by `cached_at` vs one-hour TTL) are rejected. The card shows `ok`, `partial`, or `unavailable`. Polling pauses while the tab is hidden. | GitHub Activity |
+| `/api/health` | Live same-origin fetch every 5 minutes while the tab is visible; paused when the tab is hidden. Client 10s timeout. `Cache-Control: no-store`. Optional KV probe → `degraded` on timeout/error; `checks.kv` is `unbound` when KV is not bound. | Uptime: meromhouse.org (`online`, `degraded`, or `error`, with `updated`) |
 | Not probed from the browser | Link only | Uptime: fuzzywigg.ai |
 | Hardcoded in `index.html` | Static | Active Projects, REE Research |
 | Hardcoded / manual edit | Static | Writing, Deployments |
@@ -63,11 +63,22 @@ Both live polls use a 5-minute interval and pause on `visibilitychange` when `do
 | X API | Planned (not wired) | Followers |
 | YouTube API | Planned (not wired) | Subscribers |
 
-GitHub Activity calls `/api/github-stats`. The Uptime card calls `/api/health` for meromhouse.org and keeps a text state next to the dot. Both polls pause while the tab is hidden. fuzzywigg.ai is a link, not a browser check. The other cards are copy in `index.html`.
+GitHub Activity calls `/api/github-stats`. KV hits older than the one-hour TTL (by `cached_at`) are rejected and refetched. The client also treats an age-stale `cached_at` as unavailable. Both polls use a generation + `AbortController` gate (plus a 10s timeout) so a visibility hide/show race does not paint a superseded response or flash unavailable on abort. The Uptime card calls `/api/health` for meromhouse.org and keeps a text state next to the dot. Both polls pause while the tab is hidden. fuzzywigg.ai is a link, not a browser check. The other cards are copy in `index.html`.
 
 ## Deploy
 
 See [DEPLOY.md](./DEPLOY.md) for the full setup walkthrough.
+
+## Tests
+
+```bash
+npm ci
+npm test                 # Node unit tests (Pages Functions + index.html shell)
+npx playwright install chromium
+npm run test:e2e         # Playwright smokes: refresh-bar, health row, a11y, reduced-motion, noscript
+```
+
+Playwright starts `wrangler pages dev` itself (port 8790 by default). GitHub stats are route-mocked so CI does not call api.github.com; `/api/health` hits the real local Pages Function. Reduced-motion and noscript smokes live in `test/e2e/a11y-prefs.smoke.spec.js` and do not rewrite bio/OG copy.
 
 ## File Structure
 
@@ -77,10 +88,15 @@ meromhouse/
 ├── functions/api/
 │   ├── github-stats.js # CF Pages Function — GitHub data aggregator
 │   └── health.js       # CF Pages Function — health check
+├── test/
+│   ├── *.test.js       # Node unit tests
+│   └── e2e/            # Playwright dashboard smokes
 ├── public/             # Favicon assets retained from retired Next app
 ├── docs/               # Governance, release, screenshots
 ├── .cursor/
 │   └── environment.json # Cloud agent install/start (static + wrangler)
+├── package.json        # npm test + Playwright scripts
+├── playwright.config.mjs
 ├── site.webmanifest    # PWA manifest (icons under /public/)
 ├── _headers            # CF Pages security headers
 ├── _redirects          # CF Pages redirects (no active rules; APIs under /api/*)
