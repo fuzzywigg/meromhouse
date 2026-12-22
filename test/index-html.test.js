@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
+const dashboardJs = readFileSync(join(root, 'assets', 'dashboard.js'), 'utf8');
 const readme = readFileSync(join(root, 'README.md'), 'utf8');
 const deploy = readFileSync(join(root, 'DEPLOY.md'), 'utf8');
 
@@ -21,7 +22,7 @@ function inlineScripts(source) {
 
 describe('index.html', () => {
   it('has an element for every id the inline script uses', () => {
-    const script = inlineScripts(html);
+    const script = dashboardJs;
     const ids = new Set();
     const re = /(?:getElementById|setEl)\(\s*['"]([^'"]+)['"]/g;
     let match;
@@ -116,7 +117,7 @@ describe('index.html', () => {
   });
 
   it('pauses GitHub and health polling while the tab is hidden', () => {
-    const script = inlineScripts(html);
+    const script = dashboardJs;
     assert.match(script, /document\.addEventListener\(\s*['"]visibilitychange['"]/);
     assert.match(script, /if\s*\(\s*document\.hidden\s*\)\s*\{[\s\S]*stopRefreshTimer\(\);[\s\S]*stopHealthTimer\(\);/);
     assert.match(script, /function\s+startRefreshTimer\s*\(\s*\)\s*\{[\s\S]*document\.hidden/);
@@ -126,7 +127,7 @@ describe('index.html', () => {
   });
 
   it('times out health and github-stats fetches and rejects a bad stats shape', () => {
-    const script = inlineScripts(html);
+    const script = dashboardJs;
     assert.match(script, /CLIENT_FETCH_TIMEOUT_MS\s*=\s*10000/);
     assert.match(script, /AbortSignal\.timeout\(CLIENT_FETCH_TIMEOUT_MS\)/);
     assert.match(script, /function validGitHubStats\s*\(/);
@@ -135,7 +136,7 @@ describe('index.html', () => {
   });
 
   it('gates polls with generation + AbortController and rejects stale cached_at', () => {
-    const script = inlineScripts(html);
+    const script = dashboardJs;
     assert.match(script, /function\s+beginPoll\s*\(/);
     assert.match(script, /function\s+invalidatePolls\s*\(/);
     assert.match(script, /function\s+shouldSurfaceFailure\s*\(/);
