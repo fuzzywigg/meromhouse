@@ -12,6 +12,7 @@
 // partial: true and is not written to KV.
 
 import { CACHE_TTL_SECONDS, isCachedAtFresh } from '../lib/stats-cache.js';
+import { SECURITY_HEADERS } from '../_shared/security-headers.js';
 
 const GITHUB_USER = 'fuzzywigg';
 const CACHE_TTL = CACHE_TTL_SECONDS;
@@ -24,6 +25,7 @@ export async function onRequest(context) {
 
   // CORS headers for browser fetch
   const corsHeaders = {
+    ...SECURITY_HEADERS,
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
