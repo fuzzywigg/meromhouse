@@ -40,6 +40,7 @@ jobs:
           test -f package.json
           test -f package-lock.json
           test -f playwright.config.mjs
+          test -f scripts/playwright-docker.sh
           test -f scripts/check-links.mjs
           test -f scripts/check-seo-presence.mjs
           test -f test/e2e/dashboard.smoke.spec.js
@@ -91,8 +92,6 @@ jobs:
           test "$code_root" = "200"
           test "$code_og" = "200"
           test "$code_gh" = "200"
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
       - name: Run Playwright dashboard smoke
         run: npm run test:e2e
         env:
