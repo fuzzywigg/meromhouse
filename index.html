@@ -73,6 +73,26 @@
       outline-offset: 3px;
       border-radius: 2px;
     }
+    .skip-link {
+      position: absolute;
+      left: 0.75rem;
+      top: 0.75rem;
+      z-index: 2;
+      padding: 0.45rem 0.7rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      transform: translateY(-200%);
+    }
+    .skip-link:focus {
+      transform: translateY(0);
+      text-decoration: none;
+    }
+    .skip-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
 
     /* ── Header ── */
     header {
@@ -94,7 +114,8 @@
     }
     .header-meta {
       display: flex;
-      gap: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
       justify-content: center;
       margin-top: 1rem;
       font-size: 0.85rem;
@@ -111,8 +132,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
       gap: 1.25rem;
-      /* Keep footer (and lazy OG preview) below the first viewport */
-      min-height: calc(100vh - 12rem);
     }
 
     /* ── Cards ── */
@@ -135,6 +154,14 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
+    .card-header h2 {
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      line-height: 1.3;
+    }
     .card-icon { font-size: 1rem; }
     .card-value {
       font-size: 2rem;
@@ -142,19 +169,26 @@
       letter-spacing: -0.03em;
       color: var(--text);
       line-height: 1;
-      min-height: 2rem;
+      overflow-wrap: anywhere;
     }
     .card-value.loading { color: var(--muted); font-size: 1.1rem; }
     .card-sub { font-size: 0.82rem; color: var(--muted); }
     .card-rows { display: flex; flex-direction: column; gap: 0.5rem; }
     .card-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
+      gap: 0.35rem 0.75rem;
       font-size: 0.875rem;
     }
-    .card-row-label { color: var(--muted); }
-    .card-row-value { font-weight: 600; }
+    .card-row-label { color: var(--muted); min-width: 0; }
+    .card-row-value {
+      font-weight: 600;
+      min-width: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
 
     /* ── Badges ── */
     .badge {
@@ -173,14 +207,16 @@
     /* ── Project rows ── */
     .project-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.35rem 0.75rem;
       padding: 0.4rem 0;
       border-bottom: 1px solid var(--border);
       font-size: 0.875rem;
     }
     .project-row:last-child { border-bottom: none; }
-    .project-name { font-weight: 500; }
+    .project-name { font-weight: 500; overflow-wrap: anywhere; }
     .project-desc { font-size: 0.75rem; color: var(--muted); }
 
     /* ── Research card ── */
@@ -244,24 +280,23 @@
       background: var(--navy);
       border-bottom: 1px solid var(--border);
     }
+
     .og-preview {
-      margin: 1.25rem auto 0;
-      max-width: 160px;
+      margin: 1.5rem auto 0;
+      max-width: 320px;
     }
     .og-preview img {
       display: block;
-      width: 160px;
-      max-width: 100%;
+      width: 100%;
       height: auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
     }
   </style>
 </head>
 <body>
 
-<div id="refresh-bar">GitHub activity and meromhouse.org status refresh every 5 minutes while this tab is visible. Other cards are static. &nbsp;|&nbsp; Last updated: <span id="last-updated" aria-live="polite">—</span></div>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div id="refresh-bar">GitHub activity and meromhouse.org status refresh every 5 minutes while this tab is visible. Other cards are static. &nbsp;|&nbsp; GitHub last updated: <span id="last-updated" aria-live="polite">—</span></div>
 
 <header>
   <h1>Andrew <span>Pappas</span></h1>
@@ -273,11 +308,11 @@
   </div>
 </header>
 
-<main>
+<main id="main">
 
   <!-- Card 1: GitHub Activity -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">⚡</span> GitHub Activity</div>
+  <section class="card" aria-labelledby="card-github">
+    <div class="card-header"><span class="card-icon" aria-hidden="true">⚡</span> <h2 id="card-github">GitHub Activity</h2></div>
     <noscript>
       <p class="noscript-note">JavaScript is off, so GitHub activity on this card does not load.</p>
     </noscript>
@@ -297,11 +332,11 @@
         <span class="card-row-value"><a href="https://github.com/fuzzywigg" target="_blank" rel="noopener">fuzzywigg →</a></span>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Card 2: Active Projects — public doors only -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">🔧</span> Active Projects</div>
+  <section class="card" aria-labelledby="card-projects">
+    <div class="card-header"><span class="card-icon" aria-hidden="true">🔧</span> <h2 id="card-projects">Active Projects</h2></div>
     <div class="card-rows">
       <div class="project-row">
         <div>
@@ -325,11 +360,11 @@
         <span class="badge badge-live">Live</span>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Card 3: REE Research -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">🔬</span> REE Research</div>
+  <section class="card" aria-labelledby="card-research">
+    <div class="card-header"><span class="card-icon" aria-hidden="true">🔬</span> <h2 id="card-research">REE Research</h2></div>
     <div class="research-title">Indiana's Opportunity in Rare Earth Elements and Critical Minerals</div>
     <div class="research-meta">Indiana Journal of Earth Sciences · 2025</div>
     <div class="card-rows offset">
@@ -350,11 +385,11 @@
         <span class="card-row-value" id="ree-citations">tracking</span>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Card 4: Writing & Content — real public links only -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">✍️</span> Writing & Content</div>
+  <section class="card" aria-labelledby="card-writing">
+    <div class="card-header"><span class="card-icon" aria-hidden="true">✍️</span> <h2 id="card-writing">Writing & Content</h2></div>
     <div class="card-rows">
       <div class="card-row">
         <span class="card-row-label">LinkedIn</span>
@@ -373,11 +408,11 @@
         <span class="card-row-value"><a href="https://www.fuzzywigg.ai/" target="_blank" rel="noopener">fuzzywigg.ai →</a></span>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Card 5: Live Deployments -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">🚀</span> Live Deployments</div>
+  <section class="card" aria-labelledby="card-deployments">
+    <div class="card-header"><span class="card-icon" aria-hidden="true">🚀</span> <h2 id="card-deployments">Live Deployments</h2></div>
     <div class="card-rows">
       <div class="card-row">
         <span class="card-row-label">This site</span>
@@ -392,11 +427,11 @@
         <span class="card-row-value">HTML · CF Pages Functions</span>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Card 6: Status -->
-  <div class="card">
-    <div class="card-header"><span class="card-icon">📡</span> Uptime / Status</div>
+  <section class="card" aria-labelledby="card-uptime">
+    <div class="card-header"><span class="card-icon" aria-hidden="true">📡</span> <h2 id="card-uptime">Uptime / Status</h2></div>
     <div class="card-rows">
       <div class="card-row">
         <span class="card-row-label"><span class="status-dot loading" id="site-dot" aria-hidden="true"></span> meromhouse.org</span>
@@ -411,11 +446,11 @@
         <span class="card-row-value">link · <a href="https://www.fuzzywigg.ai/" target="_blank" rel="noopener">hub</a></span>
       </div>
       <div class="card-row">
-        <span class="card-row-label"><span class="status-dot loading" id="gh-dot"></span> GitHub API</span>
+        <span class="card-row-label"><span class="status-dot loading" id="gh-dot" aria-hidden="true"></span> GitHub API</span>
         <span class="card-row-value" id="gh-status" aria-live="polite">checking…</span>
       </div>
     </div>
-  </div>
+  </section>
 
 </main>
 
@@ -430,6 +465,7 @@
     Powered by Cloudflare Pages
   </p>
   <p class="footer-note">Part of the <a href="https://www.fuzzywigg.ai/" target="_blank" rel="noopener">fuzzywigg.ai</a> hub</p>
+
   <figure class="og-preview">
     <picture>
       <source type="image/avif" srcset="/og-image-600.avif" />
