@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Check required files
         run: |
           test -f index.html
@@ -32,9 +35,11 @@ jobs:
           test -f wrangler.toml
           test -f .cursor/environment.json
           test -f .github/workflows/ci.yml
+          test -f .htmlvalidate.json
           test -f package.json
           test -f package-lock.json
           test -f playwright.config.mjs
+          test -f scripts/playwright-docker.sh
           test -f test/e2e/dashboard.smoke.spec.js
           test -f test/e2e/a11y-prefs.smoke.spec.js
       - name: Check for committed secret material
@@ -42,13 +47,13 @@ jobs:
           ! grep -RInE '(api[_-]?key|secret|token|password)\s*[:=]\s*["'\'']?[A-Za-z0-9_\-]{8,}' \
             --exclude-dir=.git \
             --exclude-dir=.wrangler \
+            --exclude-dir=node_modules \
             --exclude='*.md' \
             --exclude='*.yml' \
             --exclude='*.yaml' \
+            --exclude='package-lock.json' \
             .
-      - name: Install npm dependencies
-        run: npm ci
-      - name: Run Pages Function unit tests
+      - name: Run unit, link, HTML, and dashboard UI tests
         run: npm test
       - name: Local wrangler Pages smoke
         run: |
@@ -74,8 +79,6 @@ jobs:
           test "$code_root" = "200"
           test "$code_og" = "200"
           test "$code_gh" = "200"
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
       - name: Run Playwright dashboard smoke
         run: npm run test:e2e
         env:
