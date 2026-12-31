@@ -104,6 +104,10 @@ jobs:
             fi
             sleep 1
           done
+          if [ ! -s /tmp/health.json ]; then
+            echo "health never became ready; wrangler log:"
+            cat /tmp/wrangler-smoke.log || true
+          fi
           test -s /tmp/health.json
           grep -q '"ok":true' /tmp/health.json
           grep -q '"status":"online"' /tmp/health.json
@@ -111,6 +115,14 @@ jobs:
           code_root=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/")
           code_og=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/og-image.jpg")
           code_gh=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/api/github-stats")
+          echo "smoke codes: root=$code_root og=$code_og github-stats=$code_gh"
+          echo "health body:"
+          cat /tmp/health.json || true
+          echo
+          if [ "$code_root" != "200" ] || [ "$code_og" != "200" ] || [ "$code_gh" != "200" ]; then
+            echo "wrangler log:"
+            cat /tmp/wrangler-smoke.log || true
+          fi
           test "$code_root" = "200"
           test "$code_og" = "200"
           test "$code_gh" = "200"
