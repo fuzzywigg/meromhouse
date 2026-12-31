@@ -126,13 +126,20 @@ test.describe('a11y basics', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('main')).toHaveCount(1);
+    await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     await expect(page.locator('header')).toHaveCount(1);
     await expect(page.locator('footer')).toHaveCount(1);
+    await expect(page.locator('nav.header-meta')).toHaveAttribute(
+      'aria-label',
+      'Profile links',
+    );
 
     const h1 = page.locator('h1');
     await expect(h1).toHaveCount(1);
     await expect(h1).toContainText('Andrew');
     await expect(h1).toContainText('Pappas');
+    await expect(page.locator('h2')).toHaveCount(6);
+    await expect(page.locator('h3.research-title')).toHaveCount(1);
   });
 
   test('live regions announce status and refresh updates politely', async ({
@@ -157,21 +164,31 @@ test.describe('a11y basics', () => {
     }
   });
 
-  test('decorative status dots that declare aria-hidden stay hidden', async ({
+  test('decorative status dots and OG preview stay hidden from AT', async ({
     page,
   }) => {
     await mockGitHubStats(page);
     await page.goto('/');
 
-    // Assert the dots the shell already marks decorative; do not require
-    // every .status-dot (gh-dot may still lack aria-hidden on main).
     await expect(page.locator('#site-dot')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    await expect(page.locator('#gh-dot')).toHaveAttribute(
       'aria-hidden',
       'true',
     );
     await expect(
       page.locator('.status-dot.link[aria-hidden="true"]'),
     ).toHaveCount(1);
+
+    // Footer OG preview is decorative: empty alt + figure aria-hidden.
+    const ogImg = page.locator('.og-preview img');
+    await expect(ogImg).toHaveAttribute('alt', '');
+    await expect(page.locator('figure.og-preview')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
   });
 
   test('keyboard Tab reaches a header link with a visible focus ring', async ({
@@ -202,7 +219,9 @@ test.describe('a11y basics', () => {
     expect(numeric).toBeGreaterThanOrEqual(2);
   });
 
-  test('external links keep rel=noopener in the live DOM', async ({ page }) => {
+  test('external links keep rel=noopener noreferrer in the live DOM', async ({
+    page,
+  }) => {
     await mockGitHubStats(page);
     await page.goto('/');
 
@@ -212,8 +231,40 @@ test.describe('a11y basics', () => {
 
     for (let i = 0; i < count; i += 1) {
       const rel = (await external.nth(i).getAttribute('rel')) || '';
-      expect(rel.split(/\s+/)).toContain('noopener');
+      const tokens = rel.split(/\s+/);
+      expect(tokens).toContain('noopener');
+      expect(tokens).toContain('noreferrer');
     }
+  });
+
+  test('uptime hub link is underlined (not color-only) and refresh-bar is a landmark', async ({
+    page,
+  }) => {
+    await mockGitHubStats(page);
+    await page.goto('/');
+
+    const hub = page
+      .locator('.card')
+      .filter({ hasText: 'Uptime / Status' })
+      .locator('.card-row')
+      .filter({ hasText: 'fuzzywigg.ai' })
+      .locator('a[href*="fuzzywigg.ai"]');
+
+    await expect(hub).toBeVisible();
+    const decoration = await hub.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        textDecorationLine: style.textDecorationLine,
+        color: style.color,
+      };
+    });
+    expect(decoration.textDecorationLine).toContain('underline');
+
+    const refreshBar = page.locator('#refresh-bar');
+    await expect(refreshBar).toBeVisible();
+    const tag = await refreshBar.evaluate((el) => el.tagName.toLowerCase());
+    expect(tag).toBe('aside');
+    await expect(refreshBar).toHaveAttribute('aria-label', /refresh/i);
   });
 });
 
